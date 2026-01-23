@@ -1,0 +1,34 @@
+services:
+  # 达梦数据库测试实例
+  # 默认用户: SYSDBA, 密码: SYSDBA001
+  dameng:
+    image: if010/dameng:latest
+    container_name: dbadmin-dameng
+    ports:
+      - "5236:5236"
+    volumes:
+      - dameng-data:/opt/dmdbms/data
+    restart: unless-stopped
+    networks:
+      - dbadmin-dev-net
+
+  # GBase 8a 数据库测试实例
+  # 默认用户: root, 密码: (无密码)
+  gbase:
+    image: shihd/gbase8a:1.0
+    container_name: dbadmin-gbase
+    ports:
+      - "5258:5258"
+    volumes:
+      - gbase-data:/opt/gbase/userdata
+    restart: unless-stopped
+    networks:
+      - dbadmin-dev-net
+
+volumes:
+  dameng-data:
+  gbase-data:
+
+networks:
+  dbadmin-dev-net:
+    driver: bridge

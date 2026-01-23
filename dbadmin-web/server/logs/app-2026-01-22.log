@@ -1,0 +1,5 @@
+[2026-01-22T01:16:16.220Z] [INFO] [SQL Server] mssql 模块加载完成 {
+  "hasDefault": true,
+  "hasConnectionPool": true,
+  "hasConnect": true
+}

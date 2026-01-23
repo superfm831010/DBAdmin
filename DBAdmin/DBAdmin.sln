@@ -1,0 +1,82 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2010
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DBAdmin", "DBAdmin\DBAdmin.csproj", "{0FD460BC-D964-4621-B12A-34D4649086D2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Helper", "Helper\Helper.csproj", "{2AC406BE-CBBE-4072-BC83-2DD3974A099E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DbObjects", "DbObjects\DbObjects.csproj", "{53C707E6-6F00-4C17-87BC-4137708628D1}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Dll", "Dll", "{EBA8D20B-A819-424F-AF42-B497736CEB4A}"
+	ProjectSection(SolutionItems) = preProject
+		Dll\ChinaCustoms.Utility.MSSqlHelper.dll = Dll\ChinaCustoms.Utility.MSSqlHelper.dll
+		Dll\Excel.dll = Dll\Excel.dll
+		Dll\oci.dll = Dll\oci.dll
+		Dll\Office.dll = Dll\Office.dll
+		Dll\Oracle.DataAccess.dll = Dll\Oracle.DataAccess.dll
+		Dll\orannzsbb11.dll = Dll\orannzsbb11.dll
+		Dll\oraocci11.dll = Dll\oraocci11.dll
+		Dll\oraociei11.dll = Dll\oraociei11.dll
+		Dll\OraOps11w.dll = Dll\OraOps11w.dll
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(TeamFoundationVersionControl) = preSolution
+		SccNumberOfProjects = 4
+		SccEnterpriseProvider = {4CA58AB2-18FA-4F8D-95D4-32DDF27D184C}
+		SccTeamFoundationServer = http://tfs2010-vm:8080/tfs/%e5%9f%ba%e7%a1%80%e6%8a%80%e6%9c%af%e5%ba%94%e7%94%a8%e9%a1%b9%e7%9b%ae%e9%9b%86%e5%90%88
+		SccLocalPath0 = .
+		SccProjectUniqueName1 = DBAdmin\\DBAdmin.csproj
+		SccProjectName1 = DBAdmin
+		SccLocalPath1 = DBAdmin
+		SccProjectUniqueName2 = DbObjects\\DbObjects.csproj
+		SccProjectName2 = DbObjects
+		SccLocalPath2 = DbObjects
+		SccProjectUniqueName3 = Helper\\Helper.csproj
+		SccProjectName3 = Helper
+		SccLocalPath3 = Helper
+	EndGlobalSection
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|Mixed Platforms = Debug|Mixed Platforms
+		Debug|x86 = Debug|x86
+		Release|Any CPU = Release|Any CPU
+		Release|Mixed Platforms = Release|Mixed Platforms
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0FD460BC-D964-4621-B12A-34D4649086D2}.Debug|Any CPU.ActiveCfg = Debug|x86
+		{0FD460BC-D964-4621-B12A-34D4649086D2}.Debug|Mixed Platforms.ActiveCfg = Debug|x86
+		{0FD460BC-D964-4621-B12A-34D4649086D2}.Debug|Mixed Platforms.Build.0 = Debug|x86
+		{0FD460BC-D964-4621-B12A-34D4649086D2}.Debug|x86.ActiveCfg = Debug|x86
+		{0FD460BC-D964-4621-B12A-34D4649086D2}.Debug|x86.Build.0 = Debug|x86
+		{0FD460BC-D964-4621-B12A-34D4649086D2}.Release|Any CPU.ActiveCfg = Release|x86
+		{0FD460BC-D964-4621-B12A-34D4649086D2}.Release|Mixed Platforms.ActiveCfg = Release|x86
+		{0FD460BC-D964-4621-B12A-34D4649086D2}.Release|Mixed Platforms.Build.0 = Release|x86
+		{0FD460BC-D964-4621-B12A-34D4649086D2}.Release|x86.ActiveCfg = Release|x86
+		{0FD460BC-D964-4621-B12A-34D4649086D2}.Release|x86.Build.0 = Release|x86
+		{2AC406BE-CBBE-4072-BC83-2DD3974A099E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2AC406BE-CBBE-4072-BC83-2DD3974A099E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2AC406BE-CBBE-4072-BC83-2DD3974A099E}.Debug|Mixed Platforms.ActiveCfg = Debug|Any CPU
+		{2AC406BE-CBBE-4072-BC83-2DD3974A099E}.Debug|Mixed Platforms.Build.0 = Debug|Any CPU
+		{2AC406BE-CBBE-4072-BC83-2DD3974A099E}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{2AC406BE-CBBE-4072-BC83-2DD3974A099E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2AC406BE-CBBE-4072-BC83-2DD3974A099E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2AC406BE-CBBE-4072-BC83-2DD3974A099E}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
+		{2AC406BE-CBBE-4072-BC83-2DD3974A099E}.Release|Mixed Platforms.Build.0 = Release|Any CPU
+		{2AC406BE-CBBE-4072-BC83-2DD3974A099E}.Release|x86.ActiveCfg = Release|Any CPU
+		{53C707E6-6F00-4C17-87BC-4137708628D1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{53C707E6-6F00-4C17-87BC-4137708628D1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{53C707E6-6F00-4C17-87BC-4137708628D1}.Debug|Mixed Platforms.ActiveCfg = Debug|Any CPU
+		{53C707E6-6F00-4C17-87BC-4137708628D1}.Debug|Mixed Platforms.Build.0 = Debug|Any CPU
+		{53C707E6-6F00-4C17-87BC-4137708628D1}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{53C707E6-6F00-4C17-87BC-4137708628D1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{53C707E6-6F00-4C17-87BC-4137708628D1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{53C707E6-6F00-4C17-87BC-4137708628D1}.Release|Mixed Platforms.ActiveCfg = Release|Any CPU
+		{53C707E6-6F00-4C17-87BC-4137708628D1}.Release|Mixed Platforms.Build.0 = Release|Any CPU
+		{53C707E6-6F00-4C17-87BC-4137708628D1}.Release|x86.ActiveCfg = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

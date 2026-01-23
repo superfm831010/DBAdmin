@@ -1,0 +1,25 @@
+[2026-01-21T15:58:03.034Z] [INFO] [SQL Server] mssql 模块加载完成 {
+  "hasDefault": true,
+  "hasConnectionPool": true,
+  "hasConnect": true
+}
+[2026-01-21T15:58:15.505Z] [INFO] [SQL Server] mssql 模块加载完成 {
+  "hasDefault": true,
+  "hasConnectionPool": true,
+  "hasConnect": true
+}
+[2026-01-21T15:58:27.558Z] [INFO] [SQL Server] mssql 模块加载完成 {
+  "hasDefault": true,
+  "hasConnectionPool": true,
+  "hasConnect": true
+}
+[2026-01-21T15:58:41.130Z] [INFO] [SQL Server] mssql 模块加载完成 {
+  "hasDefault": true,
+  "hasConnectionPool": true,
+  "hasConnect": true
+}
+[2026-01-21T16:01:32.435Z] [INFO] [SQL Server] mssql 模块加载完成 {
+  "hasDefault": true,
+  "hasConnectionPool": true,
+  "hasConnect": true
+}
