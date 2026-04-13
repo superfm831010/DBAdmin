@@ -20,7 +20,14 @@ export class BaseAdapter {
             };
         }
         const columns = Object.keys(rows[0]);
-        const formattedRows = rows.map(row => columns.map(col => row[col]));
+        const formattedRows = rows.map(row => columns.map(col => {
+            const val = row[col];
+            // ODBC 驱动可能返回 BigInt，JSON.stringify 不支持，需转为 Number
+            if (typeof val === 'bigint') {
+                return Number(val);
+            }
+            return val;
+        }));
         return {
             columns,
             rows: formattedRows,
