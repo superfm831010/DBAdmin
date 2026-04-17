@@ -3,6 +3,21 @@
  */
 export type DbType = 'sqlserver' | 'oracle' | 'dameng' | 'gbase';
 
+export type ConnectionCategory =
+  | 'zongshu_xiafa'       // 总署下发库
+  | 'wuliu_xiafa'         // 物流下发库
+  | 'guanji_yingyong'     // 关级应用数据库
+  | 'jiu_yuding'          // 旧预定数据库
+  | 'heps_xin_yuding';    // HEPS新预定数据库
+
+export const CATEGORY_LABELS: Record<ConnectionCategory, string> = {
+  zongshu_xiafa: '总署下发库',
+  wuliu_xiafa: '物流下发库',
+  guanji_yingyong: '关级应用数据库',
+  jiu_yuding: '旧预定数据库',
+  heps_xin_yuding: 'HEPS新预定数据库',
+};
+
 export interface DatabaseConnection {
   id?: number;
   name: string;
@@ -16,6 +31,7 @@ export interface DatabaseConnection {
   dsn?: string; // GBase ODBC DSN
   options?: Record<string, unknown>;
   description?: string;
+  category?: ConnectionCategory;
   isActive?: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -92,7 +108,7 @@ export interface QueryResult {
  */
 export interface ExportHistory {
   id?: number;
-  exportType: 'excel' | 'markdown';
+  exportType: 'excel' | 'markdown' | 'configTable' | 'configTableV2' | 'metadata_scan' | 'asset_to_db';
   connectionIds: string;
   systemId?: number;
   fileName?: string;
@@ -261,4 +277,67 @@ export interface ConfigExportV2Request {
     connectionId: number;
     tableNames?: string[];  // 不传或空数组表示全选
   }>;
+}
+
+/**
+ * 本地元数据仓库 - 表记录
+ */
+export interface MetadataTableRow {
+  id?: number;
+  connectionId: number;
+  sourceServer: string;
+  sourceDatabase: string;
+  tableName: string;
+  tableDesc?: string;
+  tableType?: string;
+  rowCount?: number;
+  dataSizeKb?: number;
+  syncTime: string;
+}
+
+/**
+ * 本地元数据仓库 - 列记录
+ */
+export interface MetadataColumnRow {
+  id?: number;
+  tableId: number;
+  columnOrder: number;
+  columnName: string;
+  columnDesc?: string;
+  dataType: string;
+  maxLength?: number;
+  numericPrecision?: number;
+  numericScale?: number;
+  isNullable: boolean;
+  isPrimaryKey: boolean;
+}
+
+/**
+ * MCM 资产导出请求
+ */
+export type AssetExportTargetTable = 'HPHG' | 'HGZS';
+export type AssetExportMode = 'incremental' | 'truncate';
+
+export interface AssetExportRequest {
+  systemIds: number[];
+  targetTable: AssetExportTargetTable;
+  mode: AssetExportMode;
+}
+
+/**
+ * MCM 资产导出:单行写入记录(平铺)
+ */
+export interface AssetRow {
+  Server: string;
+  DbName: string;
+  TableName: string;
+  TableDesc: string | null;
+  ColName: string;
+  ColDesc: string | null;
+  DataSize: number | null;
+  RowNum: number | null;
+  ColType: string;
+  ColTypeDesc: string;
+  ColLength: number | null;
+  ColScale: number | null;
 }
