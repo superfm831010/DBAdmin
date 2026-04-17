@@ -268,3 +268,63 @@ interface TaskStatusRow {
   started_at: string | null;
   completed_at: string | null;
 }
+
+// === 元数据扫描任务 ===
+import { runMetadataScan } from './metadata-scan.service.js';
+
+export function createMetadataScanTask(connectionIds: number[]): number {
+  const db = getDatabase();
+  const stmt = db.prepare(`
+    INSERT INTO export_history (
+      export_type, connection_ids, system_id, status, progress, total_tables, created_at
+    ) VALUES ('metadata_scan', ?, NULL, 'pending', 0, 0, datetime('now', 'localtime'))
+  `);
+  const taskId = stmt.run(JSON.stringify(connectionIds)).lastInsertRowid as number;
+  void runScanInBackground(taskId, connectionIds);
+  return taskId;
+}
+
+async function runScanInBackground(taskId: number, connectionIds: number[]) {
+  const db = getDatabase();
+  db.prepare(`UPDATE export_history SET status = 'running' WHERE id = ?`).run(taskId);
+
+  let totalHolder = 0;
+  let doneHolder = 0;
+  const extraErrors: string[] = [];
+  const progress = {
+    setTotal(n: number) {
+      totalHolder = n;
+      db.prepare(`UPDATE export_history SET total_tables = ? WHERE id = ?`).run(n, taskId);
+    },
+    increment() {
+      doneHolder++;
+      const pct = totalHolder > 0 ? Math.floor((doneHolder / totalHolder) * 100) : 0;
+      db.prepare(`UPDATE export_history SET progress = ? WHERE id = ?`).run(pct, taskId);
+    },
+    appendError(msg: string) { extraErrors.push(msg); },
+  };
+
+  try {
+    const result = await runMetadataScan(connectionIds, progress);
+    const allErrors = [...extraErrors, ...result.errors];
+    const finalStatus = allErrors.length === 0 ? 'completed' : 'completed';
+    db.prepare(`
+      UPDATE export_history SET status = ?, progress = 100,
+        error_message = ?, file_name = ?,
+        completed_at = datetime('now', 'localtime')
+      WHERE id = ?
+    `).run(
+      finalStatus,
+      allErrors.length ? allErrors.slice(0, 50).join('\n') : null,
+      `scan-${result.scannedTables}-tables`,
+      taskId
+    );
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    db.prepare(`
+      UPDATE export_history SET status = 'failed', error_message = ?,
+        completed_at = datetime('now', 'localtime')
+      WHERE id = ?
+    `).run(msg, taskId);
+  }
+}
