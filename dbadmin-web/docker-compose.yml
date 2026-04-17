@@ -31,6 +31,14 @@ services:
       - LOG_DIR=/app/logs
       - LOG_LEVEL=${LOG_LEVEL:-debug}
       - TABLE_EXPORT_CONN_STR=${TABLE_EXPORT_CONN_STR:-}
+      - MCM_HOST=${MCM_HOST:-}
+      - MCM_PORT=${MCM_PORT:-1433}
+      - MCM_DATABASE=${MCM_DATABASE:-MONITOR_CENTER_MAIN}
+      - MCM_USER=${MCM_USER:-}
+      - MCM_PASSWORD=${MCM_PASSWORD:-}
+      - MCM_ENCRYPT=${MCM_ENCRYPT:-false}
+      - MCM_TRUST_SERVER_CERT=${MCM_TRUST_SERVER_CERT:-true}
+      - MCM_REQUEST_TIMEOUT_MS=${MCM_REQUEST_TIMEOUT_MS:-60000}
     volumes:
       - ./data:/app/data
       - ./exports:/app/exports
