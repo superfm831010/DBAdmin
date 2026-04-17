@@ -14,6 +14,10 @@ import Export from './pages/Export';
 import ExportHistory from './pages/Export/ExportHistory';
 import Import from './pages/Import';
 import Settings from './pages/Settings';
+import AssetExport from './pages/MonitorCenter/AssetExport';
+import ReportTjc from './pages/MonitorCenter/ReportTjc';
+import ReportPositive from './pages/MonitorCenter/ReportPositive';
+import ReportNonPositive from './pages/MonitorCenter/ReportNonPositive';
 
 // 路由守卫
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -55,6 +59,10 @@ function App() {
           <Route path="export/history" element={<ExportHistory />} />
           <Route path="import" element={<Import />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="monitor-center/asset-export" element={<AssetExport />} />
+          <Route path="monitor-center/report-tjc" element={<ReportTjc />} />
+          <Route path="monitor-center/report-positive" element={<ReportPositive />} />
+          <Route path="monitor-center/report-non-positive" element={<ReportNonPositive />} />
         </Route>
       </Routes>
     </BrowserRouter>

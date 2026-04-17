@@ -158,6 +158,40 @@ export const exportApi = {
     api.post<ApiResponse<{ success: boolean; id: number }>>('/export/config-scheme', { config, name }),
 };
 
+// MONITOR CENTER API
+export const monitorCenterApi = {
+  startAssetExport: (payload: {
+    systemIds: number[];
+    targetTable: 'HPHG' | 'HGZS';
+    mode: 'incremental' | 'truncate';
+  }) =>
+    api.post<ApiResponse<{ taskId: number }>>('/monitor-center/assets/export', payload),
+
+  getAssetExportStatus: (taskId: number) =>
+    api.get<ApiResponse<{
+      taskId: number; status: string; progress: number;
+      totalRows: number; errorMessage: string | null;
+      fileName: string | null; createdAt: string;
+    }>>(`/monitor-center/assets/export/${taskId}`),
+
+  downloadReport: async (key: 'tjc' | 'positive' | 'non-positive') => {
+    const response = await api.get(`/monitor-center/reports/${key}`, {
+      responseType: 'blob',
+    });
+    const disposition = (response.headers['content-disposition'] as string | undefined) || '';
+    const match = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+    const filename = match ? decodeURIComponent(match[1]) : `report-${key}.xlsx`;
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  },
+};
+
 // 导入 API
 export const importApi = {
   parseExcel: (file: File) => {
