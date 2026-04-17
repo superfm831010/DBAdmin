@@ -10,6 +10,7 @@ export function getDatabase(): Database.Database {
   if (!db) {
     db = new Database(config.dbPath);
     db.pragma('journal_mode = WAL');
+    db.pragma('foreign_keys = ON');
   }
   return db;
 }
@@ -168,7 +169,6 @@ export async function initDatabase(): Promise<void> {
     )
   `);
 
-  database.exec(`CREATE INDEX IF NOT EXISTS idx_md_tables_conn ON metadata_tables(connection_id)`);
   database.exec(`CREATE INDEX IF NOT EXISTS idx_md_cols_table  ON metadata_columns(table_id)`);
 }
 

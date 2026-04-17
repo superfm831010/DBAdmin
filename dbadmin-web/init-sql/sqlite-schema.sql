@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS db_connections (
     dsn             VARCHAR(200),          -- GBase ODBC DSN
     options         TEXT,                  -- JSON
     description     TEXT,
-    category        VARCHAR(50),          -- 所属类型(见枚举)
+    category        VARCHAR(50),          -- 所属类型:zongshu_xiafa/wuliu_xiafa/guanji_yingyong/jiu_yuding/heps_xin_yuding
     is_active       BOOLEAN DEFAULT 1,
     created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -111,5 +111,4 @@ CREATE TABLE IF NOT EXISTS metadata_columns (
     FOREIGN KEY (table_id) REFERENCES metadata_tables(id) ON DELETE CASCADE
 );
 
-CREATE INDEX IF NOT EXISTS idx_md_tables_conn ON metadata_tables(connection_id);
 CREATE INDEX IF NOT EXISTS idx_md_cols_table  ON metadata_columns(table_id);
