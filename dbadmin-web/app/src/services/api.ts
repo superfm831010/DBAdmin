@@ -113,6 +113,16 @@ export const metadataApi = {
 
   executeQuery: (connId: number, sql: string) =>
     api.post<ApiResponse>(`/metadata/${connId}/query`, { sql }),
+
+  startScan: (connectionIds: number[]) =>
+    api.post<ApiResponse<{ taskId: number }>>('/metadata/scan', { connectionIds }),
+
+  getScanStatus: (taskId: number) =>
+    api.get<ApiResponse<{
+      taskId: number; status: string; progress: number;
+      totalTables: number; errorMessage: string | null;
+      fileName: string | null; createdAt: string;
+    }>>(`/metadata/scan/${taskId}`),
 };
 
 // 导出 API
