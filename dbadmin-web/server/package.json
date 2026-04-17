@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/app.ts",
-    "build": "tsc",
+    "build": "tsc && npm run copy-sql",
+    "copy-sql": "mkdir -p dist/db/mcm/reports && cp src/db/mcm/reports/*.sql dist/db/mcm/reports/",
     "start": "node dist/app.js",
     "lint": "eslint src --ext .ts",
     "test": "vitest run",
