@@ -41,6 +41,12 @@ export async function initDatabase(): Promise<void> {
     )
   `);
 
+  // === Migration: db_connections.category ===
+  const connCols = database.prepare(`PRAGMA table_info(db_connections)`).all() as { name: string }[];
+  if (!connCols.some(c => c.name === 'category')) {
+    database.exec(`ALTER TABLE db_connections ADD COLUMN category VARCHAR(50)`);
+  }
+
   // 业务系统表
   database.exec(`
     CREATE TABLE IF NOT EXISTS systems (
@@ -126,6 +132,44 @@ export async function initDatabase(): Promise<void> {
       ALTER TABLE export_history ADD COLUMN completed_at DATETIME;
     `);
   }
+
+  // === 本地元数据仓库 ===
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS metadata_tables (
+      id              INTEGER PRIMARY KEY AUTOINCREMENT,
+      connection_id   INTEGER NOT NULL,
+      source_server   VARCHAR(200) NOT NULL,
+      source_database VARCHAR(100) NOT NULL,
+      table_name      VARCHAR(200) NOT NULL,
+      table_desc      VARCHAR(500),
+      table_type      VARCHAR(50),
+      row_count       BIGINT,
+      data_size_kb    DECIMAL(18,2),
+      sync_time       DATETIME NOT NULL,
+      FOREIGN KEY (connection_id) REFERENCES db_connections(id) ON DELETE CASCADE,
+      UNIQUE(connection_id, table_name)
+    )
+  `);
+
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS metadata_columns (
+      id              INTEGER PRIMARY KEY AUTOINCREMENT,
+      table_id        INTEGER NOT NULL,
+      column_order    INTEGER NOT NULL,
+      column_name     VARCHAR(200) NOT NULL,
+      column_desc     VARCHAR(500),
+      data_type       VARCHAR(100) NOT NULL,
+      max_length      INTEGER,
+      numeric_precision INTEGER,
+      numeric_scale   INTEGER,
+      is_nullable     INTEGER DEFAULT 1,
+      is_primary_key  INTEGER DEFAULT 0,
+      FOREIGN KEY (table_id) REFERENCES metadata_tables(id) ON DELETE CASCADE
+    )
+  `);
+
+  database.exec(`CREATE INDEX IF NOT EXISTS idx_md_tables_conn ON metadata_tables(connection_id)`);
+  database.exec(`CREATE INDEX IF NOT EXISTS idx_md_cols_table  ON metadata_columns(table_id)`);
 }
 
 /**

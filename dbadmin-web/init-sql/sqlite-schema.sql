@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS db_connections (
     dsn             VARCHAR(200),          -- GBase ODBC DSN
     options         TEXT,                  -- JSON
     description     TEXT,
+    category        VARCHAR(50),          -- 所属类型(见枚举)
     is_active       BOOLEAN DEFAULT 1,
     created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at      DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -77,3 +78,38 @@ CREATE TABLE IF NOT EXISTS config_export_scheme (
 );
 
 CREATE INDEX IF NOT EXISTS idx_config_export_scheme_name ON config_export_scheme(name);
+
+-- 本地元数据仓库：表信息
+CREATE TABLE IF NOT EXISTS metadata_tables (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    connection_id   INTEGER NOT NULL,
+    source_server   VARCHAR(200) NOT NULL,
+    source_database VARCHAR(100) NOT NULL,
+    table_name      VARCHAR(200) NOT NULL,
+    table_desc      VARCHAR(500),
+    table_type      VARCHAR(50),
+    row_count       BIGINT,
+    data_size_kb    DECIMAL(18,2),
+    sync_time       DATETIME NOT NULL,
+    FOREIGN KEY (connection_id) REFERENCES db_connections(id) ON DELETE CASCADE,
+    UNIQUE(connection_id, table_name)
+);
+
+-- 本地元数据仓库：列信息
+CREATE TABLE IF NOT EXISTS metadata_columns (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    table_id        INTEGER NOT NULL,
+    column_order    INTEGER NOT NULL,
+    column_name     VARCHAR(200) NOT NULL,
+    column_desc     VARCHAR(500),
+    data_type       VARCHAR(100) NOT NULL,
+    max_length      INTEGER,
+    numeric_precision INTEGER,
+    numeric_scale   INTEGER,
+    is_nullable     INTEGER DEFAULT 1,
+    is_primary_key  INTEGER DEFAULT 0,
+    FOREIGN KEY (table_id) REFERENCES metadata_tables(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_md_tables_conn ON metadata_tables(connection_id);
+CREATE INDEX IF NOT EXISTS idx_md_cols_table  ON metadata_columns(table_id);
