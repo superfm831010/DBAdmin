@@ -16,6 +16,7 @@ import systemRoutes from './routes/systems.js';
 import metadataRoutes from './routes/metadata.js';
 import exportRoutes from './routes/export.js';
 import importRoutes from './routes/import.js';
+import monitorCenterRoutes from './routes/monitor-center.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -39,6 +40,7 @@ app.use('/api/systems', systemRoutes);
 app.use('/api/metadata', metadataRoutes);
 app.use('/api/export', exportRoutes);
 app.use('/api/import', importRoutes);
+app.use('/api/monitor-center', monitorCenterRoutes);
 
 // 健康检查
 app.get('/api/health', (_req, res) => {

@@ -25,9 +25,31 @@ services:
     networks:
       - dbadmin-dev-net
 
+  # SQL Server(MONITOR_CENTER_MAIN 测试实例)
+  # 默认用户: sa, 密码: Pass@word1
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    container_name: dbadmin-mssql
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=Pass@word1
+      - MSSQL_PID=Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql-data:/var/opt/mssql
+      - ./init-sql/mssql-init.sql:/init/mssql-init.sql:ro
+      - ./scripts/mssql-init.sh:/init/mssql-init.sh:ro
+    # 后台跑 init 脚本(等 sqlservr 起来再执行 SQL);前台跑 sqlservr 保持容器存活
+    command: /bin/bash -c "/init/mssql-init.sh & /opt/mssql/bin/sqlservr"
+    restart: unless-stopped
+    networks:
+      - dbadmin-dev-net
+
 volumes:
   dameng-data:
   gbase-data:
+  mssql-data:
 
 networks:
   dbadmin-dev-net:

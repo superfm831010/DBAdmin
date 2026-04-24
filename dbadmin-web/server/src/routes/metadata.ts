@@ -5,6 +5,8 @@ import { Router, Request, Response, NextFunction } from 'express';
 import * as metadataService from '../services/metadata.service.js';
 import { authMiddleware } from '../middleware/auth.js';
 import { AppError } from '../middleware/error.js';
+import { createMetadataScanTask } from '../services/task.manager.js';
+import { getDatabase } from '../db/sqlite.js';
 import type { ApiResponse, TableInfo, ColumnInfo } from '../types/index.js';
 
 const router = Router();
@@ -135,6 +137,55 @@ router.post('/:connId/query', async (req: Request, res: Response<ApiResponse>, n
     res.json({
       success: true,
       data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * POST /api/metadata/scan - 启动元数据扫描(异步)
+ */
+router.post('/scan', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { connectionIds } = req.body as { connectionIds?: number[] };
+    if (!Array.isArray(connectionIds) || connectionIds.length === 0) {
+      throw new AppError('connectionIds 不能为空', 400);
+    }
+    const taskId = createMetadataScanTask(connectionIds);
+    res.json({ success: true, data: { taskId } });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * GET /api/metadata/scan/:taskId - 查询扫描进度
+ */
+router.get('/scan/:taskId', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const taskId = parseInt(req.params.taskId, 10);
+    const db = getDatabase();
+    const row = db.prepare(
+      `SELECT id, status, progress, total_tables, error_message, file_name, created_at
+       FROM export_history WHERE id = ? AND export_type = 'metadata_scan'`
+    ).get(taskId) as {
+      id: number; status: string; progress: number | null;
+      total_tables: number | null; error_message: string | null;
+      file_name: string | null; created_at: string;
+    } | undefined;
+    if (!row) throw new AppError('任务不存在', 404);
+    res.json({
+      success: true,
+      data: {
+        taskId: row.id,
+        status: row.status,
+        progress: row.progress ?? 0,
+        totalTables: row.total_tables ?? 0,
+        errorMessage: row.error_message || null,
+        fileName: row.file_name || null,
+        createdAt: row.created_at,
+      },
     });
   } catch (error) {
     next(error);

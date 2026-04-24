@@ -5,7 +5,7 @@ import { getDatabase } from '../db/sqlite.js';
 import { createAdapter, removeAdapter, invalidateAdapterCache, getNormalizedPort } from '../db/adapters/index.js';
 import { encrypt, decrypt, isEncrypted } from '../utils/crypto.js';
 import { logger } from '../utils/logger.js';
-import type { DatabaseConnection, PaginationParams, PaginatedResult } from '../types/index.js';
+import type { DatabaseConnection, PaginationParams, PaginatedResult, ConnectionCategory } from '../types/index.js';
 
 /**
  * 获取连接列表
@@ -84,8 +84,8 @@ export function createConnection(conn: DatabaseConnection): DatabaseConnection {
 
   const stmt = db.prepare(`
     INSERT INTO db_connections
-    (name, display_name, db_type, host, port, database_name, username, password, dsn, options, description, is_active)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+    (name, display_name, db_type, host, port, database_name, username, password, dsn, options, description, category, is_active)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
   `);
 
   const result = stmt.run(
@@ -99,7 +99,8 @@ export function createConnection(conn: DatabaseConnection): DatabaseConnection {
     encryptedPassword,
     conn.dsn || null,
     conn.options ? JSON.stringify(conn.options) : null,
-    conn.description || null
+    conn.description || null,
+    conn.category || null
   );
 
   return {
@@ -149,6 +150,7 @@ export async function updateConnection(id: number, conn: Partial<DatabaseConnect
       dsn = ?,
       options = ?,
       description = ?,
+      category = ?,
       updated_at = CURRENT_TIMESTAMP
     WHERE id = ?
   `);
@@ -165,6 +167,7 @@ export async function updateConnection(id: number, conn: Partial<DatabaseConnect
     conn.dsn ?? existing.dsn,
     conn.options ? JSON.stringify(conn.options) : (existing.options ? JSON.stringify(existing.options) : null),
     conn.description ?? existing.description,
+    conn.category ?? existing.category ?? null,
     id
   );
 
@@ -285,6 +288,7 @@ interface DatabaseConnectionRow {
   dsn: string | null;
   options: string | null;
   description: string | null;
+  category: string | null;
   is_active: number;
   created_at: string;
   updated_at: string;
@@ -316,6 +320,7 @@ function mapRowToConnection(row: DatabaseConnectionRow, includePassword = false)
     dsn: row.dsn || undefined,
     options: row.options ? JSON.parse(row.options) : undefined,
     description: row.description || undefined,
+    category: (row.category || undefined) as ConnectionCategory | undefined,
     isActive: Boolean(row.is_active),
     createdAt: row.created_at,
     updatedAt: row.updated_at,

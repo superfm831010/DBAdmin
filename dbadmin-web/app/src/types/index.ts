@@ -4,6 +4,24 @@
 
 export type DbType = 'sqlserver' | 'oracle' | 'dameng' | 'gbase';
 
+export type ConnectionCategory =
+  | 'zongshu_xiafa'
+  | 'wuliu_xiafa'
+  | 'guanji_yingyong'
+  | 'jiu_yuding'
+  | 'heps_xin_yuding';
+
+export const CATEGORY_OPTIONS: { value: ConnectionCategory; label: string }[] = [
+  { value: 'zongshu_xiafa',   label: '总署下发库' },
+  { value: 'wuliu_xiafa',     label: '物流下发库' },
+  { value: 'guanji_yingyong', label: '关级应用数据库' },
+  { value: 'jiu_yuding',      label: '旧预定数据库' },
+  { value: 'heps_xin_yuding', label: 'HEPS新预定数据库' },
+];
+
+export const CATEGORY_LABELS: Record<ConnectionCategory, string> =
+  Object.fromEntries(CATEGORY_OPTIONS.map(o => [o.value, o.label])) as Record<ConnectionCategory, string>;
+
 export interface DatabaseConnection {
   id?: number;
   name: string;
@@ -17,6 +35,7 @@ export interface DatabaseConnection {
   dsn?: string;
   options?: Record<string, unknown>;
   description?: string;
+  category?: ConnectionCategory;
   isActive?: boolean;
   createdAt?: string;
   updatedAt?: string;

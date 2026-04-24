@@ -13,6 +13,9 @@ import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   HomeOutlined,
+  DashboardOutlined,
+  FileExcelOutlined,
+  CloudUploadOutlined,
 } from '@ant-design/icons';
 import { useAuthStore } from '../stores/auth';
 import { authApi } from '../services/api';
@@ -26,8 +29,31 @@ const menuItems = [
   { key: '/metadata', icon: <TableOutlined />, label: '元数据浏览' },
   { key: '/export', icon: <ExportOutlined />, label: '导出中心' },
   { key: '/import', icon: <ImportOutlined />, label: '导入中心' },
+  {
+    key: '/monitor-center',
+    icon: <DashboardOutlined />,
+    label: 'MONITOR CENTER',
+    children: [
+      { key: '/monitor-center/asset-export', icon: <CloudUploadOutlined />, label: '资产表导出至数据库' },
+      { key: '/monitor-center/report-tjc', icon: <FileExcelOutlined />, label: '统计处报表' },
+      { key: '/monitor-center/report-positive', icon: <FileExcelOutlined />, label: '正面清单报表' },
+      { key: '/monitor-center/report-non-positive', icon: <FileExcelOutlined />, label: '非正面清单报表' },
+    ],
+  },
   { key: '/settings', icon: <SettingOutlined />, label: '系统设置' },
 ];
+
+// 扁平化以支持 getSelectedKey / navigate 的 key 点击事件
+function flattenMenuKeys(items: typeof menuItems): string[] {
+  const result: string[] = [];
+  for (const it of items) {
+    result.push(it.key);
+    if ('children' in it && Array.isArray(it.children)) {
+      for (const c of it.children) result.push(c.key);
+    }
+  }
+  return result;
+}
 
 export default function MainLayout() {
   const [collapsed, setCollapsed] = useState(false);
@@ -70,15 +96,16 @@ export default function MainLayout() {
     ],
   };
 
-  // 获取当前选中的菜单项
+  // 获取当前选中的菜单项(含子菜单)
   const getSelectedKey = () => {
     const path = location.pathname;
-    // 精确匹配
-    const exactMatch = menuItems.find(item => item.key === path);
-    if (exactMatch) return exactMatch.key;
-    // 前缀匹配
-    const prefixMatch = menuItems.find(item => item.key !== '/' && path.startsWith(item.key));
-    return prefixMatch?.key || '/';
+    const allKeys = flattenMenuKeys(menuItems);
+    // 精确匹配优先
+    if (allKeys.includes(path)) return path;
+    // 前缀匹配(深的优先:按 key 长度倒序)
+    const sorted = [...allKeys].filter(k => k !== '/').sort((a, b) => b.length - a.length);
+    const prefixMatch = sorted.find(k => path.startsWith(k));
+    return prefixMatch || '/';
   };
 
   return (

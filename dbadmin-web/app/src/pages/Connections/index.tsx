@@ -9,7 +9,7 @@ import {
 } from '@ant-design/icons';
 import { connectionApi } from '../../services/api';
 import type { DatabaseConnection, PaginatedResult } from '../../types';
-import { DB_TYPE_LABELS } from '../../types';
+import { DB_TYPE_LABELS, CATEGORY_LABELS } from '../../types';
 
 const { Title } = Typography;
 
@@ -108,6 +108,14 @@ export default function Connections() {
       dataIndex: 'database',
       key: 'database',
       render: (text: string) => text || '-',
+    },
+    {
+      title: '所属类型',
+      dataIndex: 'category',
+      key: 'category',
+      width: 140,
+      render: (value: string) =>
+        value ? <Tag color="geekblue">{CATEGORY_LABELS[value as keyof typeof CATEGORY_LABELS] || value}</Tag> : '-',
     },
     {
       title: '描述',

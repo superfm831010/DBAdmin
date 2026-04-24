@@ -268,3 +268,122 @@ interface TaskStatusRow {
   started_at: string | null;
   completed_at: string | null;
 }
+
+// === 元数据扫描 / 资产导出任务 ===
+import { runMetadataScan } from './metadata-scan.service.js';
+import { runAssetExport } from './monitor-center.service.js';
+import type { AssetExportRequest } from '../types/index.js';
+
+export function createMetadataScanTask(connectionIds: number[]): number {
+  const db = getDatabase();
+  const stmt = db.prepare(`
+    INSERT INTO export_history (
+      export_type, connection_ids, system_id, status, progress, total_tables, created_at
+    ) VALUES ('metadata_scan', ?, NULL, 'pending', 0, 0, datetime('now', 'localtime'))
+  `);
+  const taskId = stmt.run(JSON.stringify(connectionIds)).lastInsertRowid as number;
+  void runScanInBackground(taskId, connectionIds);
+  return taskId;
+}
+
+async function runScanInBackground(taskId: number, connectionIds: number[]) {
+  const db = getDatabase();
+  db.prepare(`UPDATE export_history SET status = 'running' WHERE id = ?`).run(taskId);
+
+  let totalHolder = 0;
+  let doneHolder = 0;
+  const extraErrors: string[] = [];
+  const progress = {
+    setTotal(n: number) {
+      totalHolder = n;
+      db.prepare(`UPDATE export_history SET total_tables = ? WHERE id = ?`).run(n, taskId);
+    },
+    increment() {
+      doneHolder++;
+      const pct = totalHolder > 0 ? Math.floor((doneHolder / totalHolder) * 100) : 0;
+      db.prepare(`UPDATE export_history SET progress = ? WHERE id = ?`).run(pct, taskId);
+    },
+    appendError(msg: string) { extraErrors.push(msg); },
+  };
+
+  try {
+    const result = await runMetadataScan(connectionIds, progress);
+    const allErrors = [...extraErrors, ...result.errors];
+    const finalStatus = allErrors.length === 0 ? 'completed' : 'completed';
+    db.prepare(`
+      UPDATE export_history SET status = ?, progress = 100,
+        error_message = ?, file_name = ?,
+        completed_at = datetime('now', 'localtime')
+      WHERE id = ?
+    `).run(
+      finalStatus,
+      allErrors.length ? allErrors.slice(0, 50).join('\n') : null,
+      `scan-${result.scannedTables}-tables`,
+      taskId
+    );
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    db.prepare(`
+      UPDATE export_history SET status = 'failed', error_message = ?,
+        completed_at = datetime('now', 'localtime')
+      WHERE id = ?
+    `).run(msg, taskId);
+  }
+}
+
+// === 资产表导出任务 ===
+
+export function createAssetExportTask(req: AssetExportRequest): number {
+  const db = getDatabase();
+  const stmt = db.prepare(`
+    INSERT INTO export_history (
+      export_type, connection_ids, system_id, status, progress, total_tables, created_at
+    ) VALUES ('asset_to_db', ?, NULL, 'pending', 0, 0, datetime('now', 'localtime'))
+  `);
+  const payload = JSON.stringify({
+    systemIds: req.systemIds,
+    targetTable: req.targetTable,
+    mode: req.mode,
+  });
+  const taskId = stmt.run(payload).lastInsertRowid as number;
+  void runAssetExportInBackground(taskId, req);
+  return taskId;
+}
+
+async function runAssetExportInBackground(taskId: number, req: AssetExportRequest) {
+  const db = getDatabase();
+  db.prepare(`UPDATE export_history SET status = 'running' WHERE id = ?`).run(taskId);
+
+  let totalRows = 0;
+  let doneRows = 0;
+  const progress = {
+    setTotal(n: number) {
+      totalRows = n;
+      db.prepare(`UPDATE export_history SET total_tables = ? WHERE id = ?`).run(n, taskId);
+    },
+    advance(n: number) {
+      doneRows += n;
+      const pct = totalRows > 0 ? Math.floor((doneRows / totalRows) * 100) : 100;
+      db.prepare(`UPDATE export_history SET progress = ? WHERE id = ?`).run(pct, taskId);
+    },
+    setError(msg: string) {
+      db.prepare(`UPDATE export_history SET error_message = ? WHERE id = ?`).run(msg, taskId);
+    },
+  };
+
+  try {
+    const { inserted } = await runAssetExport(req, progress);
+    db.prepare(`
+      UPDATE export_history SET status = 'completed', progress = 100,
+        file_name = ?, completed_at = datetime('now', 'localtime')
+      WHERE id = ?
+    `).run(`asset-${inserted}-rows-to-${req.targetTable}`, taskId);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    db.prepare(`
+      UPDATE export_history SET status = 'failed', error_message = ?,
+        completed_at = datetime('now', 'localtime')
+      WHERE id = ?
+    `).run(msg, taskId);
+  }
+}

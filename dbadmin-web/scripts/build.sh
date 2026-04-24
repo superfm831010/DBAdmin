@@ -6,6 +6,11 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+
+ENV_FILE="$PROJECT_DIR/.env"
+if [ -z "${VERSION:-}" ] && [ -f "$ENV_FILE" ]; then
+    VERSION="$(grep -E '^VERSION=' "$ENV_FILE" | tail -n1 | cut -d= -f2- | tr -d '\r' | tr -d '"')"
+fi
 VERSION="${VERSION:-1.0.0}"
 
 # GBase ODBC 驱动源路径（可通过环境变量覆盖）

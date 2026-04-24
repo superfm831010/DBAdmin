@@ -43,6 +43,18 @@ export const config = {
 
   // 导出到配置表的目标数据库连接字符串
   tableExportConnStr: process.env.TABLE_EXPORT_CONN_STR || '',
+
+  // MONITOR_CENTER_MAIN(MCM)内置连接(env 注入)
+  mcm: {
+    host: process.env.MCM_HOST || '',
+    port: parseInt(process.env.MCM_PORT || '1433', 10),
+    database: process.env.MCM_DATABASE || 'MONITOR_CENTER_MAIN',
+    user: process.env.MCM_USER || '',
+    password: process.env.MCM_PASSWORD || '',
+    encrypt: (process.env.MCM_ENCRYPT || 'false') === 'true',
+    trustServerCertificate: (process.env.MCM_TRUST_SERVER_CERT || 'true') === 'true',
+    requestTimeout: parseInt(process.env.MCM_REQUEST_TIMEOUT_MS || '60000', 10),
+  },
 };
 
 // 确保目录存在

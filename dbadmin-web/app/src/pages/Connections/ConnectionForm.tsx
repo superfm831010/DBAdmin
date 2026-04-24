@@ -5,7 +5,7 @@ import {
 } from 'antd';
 import { connectionApi } from '../../services/api';
 import type { DatabaseConnection } from '../../types';
-import { DB_TYPE_OPTIONS, DEFAULT_PORTS } from '../../types';
+import { DB_TYPE_OPTIONS, DEFAULT_PORTS, CATEGORY_OPTIONS } from '../../types';
 
 const { Title } = Typography;
 const { TextArea } = Input;
@@ -39,6 +39,7 @@ export default function ConnectionForm() {
           user: conn.user,
           dsn: conn.dsn,
           description: conn.description,
+          category: conn.category,
         });
       }
     } catch (error) {
@@ -169,6 +170,10 @@ export default function ConnectionForm() {
 
           <Form.Item name="description" label="描述">
             <TextArea rows={3} placeholder="连接描述（可选）" />
+          </Form.Item>
+
+          <Form.Item name="category" label="所属类型">
+            <Select allowClear placeholder="可选" options={CATEGORY_OPTIONS} />
           </Form.Item>
 
           <Form.Item>

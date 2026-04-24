@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Card, Select, Table, Input, Space, Tag, Typography, Empty, message,
+  Button, Modal, Progress, Alert,
 } from 'antd';
-import { TableOutlined, EyeOutlined, SearchOutlined } from '@ant-design/icons';
+import { TableOutlined, EyeOutlined, SearchOutlined, SyncOutlined } from '@ant-design/icons';
 import { connectionApi, metadataApi } from '../../services/api';
 import type { DatabaseConnection, TableInfo } from '../../types';
 import { DB_TYPE_LABELS } from '../../types';
@@ -20,6 +21,16 @@ export default function Metadata() {
   const [tables, setTables] = useState<TableInfo[]>([]);
   const [loading, setLoading] = useState(false);
   const [keyword, setKeyword] = useState('');
+
+  // 元数据扫描相关
+  const [scanOpen, setScanOpen] = useState(false);
+  const [scanConnIds, setScanConnIds] = useState<number[]>([]);
+  const [scanTaskId, setScanTaskId] = useState<number | null>(null);
+  const [scanProgress, setScanProgress] = useState(0);
+  const [scanStatus, setScanStatus] = useState('');
+  const [scanTotal, setScanTotal] = useState(0);
+  const [scanError, setScanError] = useState<string | null>(null);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     loadConnections();
@@ -67,6 +78,52 @@ export default function Metadata() {
   const handleSearch = () => {
     loadTables();
   };
+
+  const stopPoll = () => {
+    if (pollRef.current) { clearInterval(pollRef.current); pollRef.current = null; }
+  };
+
+  const startScan = async () => {
+    if (!scanConnIds.length) { message.warning('请选择至少一个连接'); return; }
+    try {
+      const response = await metadataApi.startScan(scanConnIds);
+      if (!response.data.success || !response.data.data) {
+        throw new Error(response.data.error?.message || '启动失败');
+      }
+      const taskId = response.data.data.taskId;
+      setScanTaskId(taskId);
+      setScanProgress(0);
+      setScanStatus('pending');
+      setScanTotal(0);
+      setScanError(null);
+      stopPoll();
+      pollRef.current = setInterval(async () => {
+        try {
+          const r = await metadataApi.getScanStatus(taskId);
+          if (r.data.success && r.data.data) {
+            const s = r.data.data;
+            setScanProgress(s.progress);
+            setScanStatus(s.status);
+            setScanTotal(s.totalTables);
+            setScanError(s.errorMessage);
+            if (s.status === 'completed' || s.status === 'failed') {
+              stopPoll();
+              message[s.status === 'failed' ? 'error' : 'success'](
+                s.status === 'failed' ? '扫描失败' : `扫描完成(${s.totalTables} 表)`
+              );
+            }
+          }
+        } catch {
+          // ignore transient errors
+        }
+      }, 1500);
+    } catch (e) {
+      const err = e as { response?: { data?: { error?: { message?: string } } } };
+      message.error(err.response?.data?.error?.message || '启动扫描失败');
+    }
+  };
+
+  useEffect(() => () => stopPoll(), []);
 
   const columns = [
     {
@@ -121,7 +178,49 @@ export default function Metadata() {
 
   return (
     <div>
-      <Title level={4}>元数据浏览</Title>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+        <Title level={4} style={{ margin: 0 }}>元数据浏览</Title>
+        <Button type="primary" icon={<SyncOutlined />} onClick={() => setScanOpen(true)}>
+          扫描元数据
+        </Button>
+      </div>
+
+      <Modal
+        title="扫描元数据到本地仓库"
+        open={scanOpen}
+        onOk={startScan}
+        onCancel={() => setScanOpen(false)}
+        okText="开始扫描"
+        cancelText="关闭"
+        width={600}
+      >
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message="扫描所选连接的全部表/字段元数据并缓存到本地,供后续 MONITOR CENTER 资产导出使用。"
+        />
+        <Select
+          mode="multiple"
+          style={{ width: '100%' }}
+          placeholder="选择要扫描的连接(可多选)"
+          options={connections.map(c => ({
+            value: c.id!,
+            label: `${c.displayName || c.name} (${DB_TYPE_LABELS[c.type]})`,
+          }))}
+          value={scanConnIds}
+          onChange={setScanConnIds}
+        />
+        {scanTaskId && (
+          <div style={{ marginTop: 16 }}>
+            <Progress percent={scanProgress} status={scanStatus === 'failed' ? 'exception' : scanStatus === 'completed' ? 'success' : 'active'} />
+            <Space direction="vertical" size={4}>
+              <span>状态:{scanStatus};预计总表数:{scanTotal}</span>
+              {scanError && <Alert type="warning" showIcon message="扫描过程中有错误" description={scanError} />}
+            </Space>
+          </div>
+        )}
+      </Modal>
 
       <Card style={{ marginBottom: 16 }}>
         <Space size="large">
